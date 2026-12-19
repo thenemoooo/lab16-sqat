@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * ЭХЛЭЛИЙН тестүүд — ангиудын ДУНДААС авсан "аюулгүй" утгууд.
@@ -66,5 +69,103 @@ class TicketPricingTest {
     @DisplayName("finalPrice: 10 хүний бүлэг, энгийн өдөр 8500")
     void groupDiscountWeekday() {
         assertEquals(8500, tp.finalPrice(30, false, 10));
+    }
+
+    /* ------------------------------------------------------------------
+     * Спецификациас бичсэн тестүүд (test-design.md — Хэсэг 1, төлөвлөгөө T1-T26).
+     * Хүлээгдэх утгыг зөвхөн Javadoc-аас тооцсон: суурь -> +20% (weekend)
+     * -> groupSize >= 10 бол дараагийн үнээс -15% -> int.
+     * ------------------------------------------------------------------ */
+
+    @ParameterizedTest(name = "basePrice({0}) = {1}")
+    @CsvSource({
+        "0, 0",
+        "5, 0",
+        "6, 5000",
+        "17, 5000",
+        "18, 10000",
+        "64, 10000",
+        "65, 4000",
+        "120, 4000"
+    })
+    @DisplayName("BVA: нас ангиудын ЗААГ (0/5, 6/17, 18/64, 65/120)")
+    void basePriceAtBoundaries(int age, int expected) {
+        assertEquals(expected, tp.basePrice(age), "нас=" + age);
+    }
+
+    @ParameterizedTest(name = "basePrice({0}) -> IAE")
+    @ValueSource(ints = {-1, 121})
+    @DisplayName("BVA: хүчингүй нас (-1, 121) exception")
+    void basePriceOutsideRangeThrows(int age) {
+        assertThrows(IllegalArgumentException.class, () -> tp.basePrice(age), "нас=" + age);
+    }
+
+    @ParameterizedTest(name = "basePrice({0}) = {1} (ангийн дунд)")
+    @CsvSource({
+        "3, 0",
+        "12, 5000",
+        "30, 10000",
+        "70, 4000"
+    })
+    @DisplayName("EP: анги бүрийн төлөөлөх утга (жинхэнэ баталгаа)")
+    void basePriceInsideClasses(int age, int expected) {
+        assertEquals(expected, tp.basePrice(age), "нас=" + age);
+    }
+
+    @ParameterizedTest(name = "finalPrice({0},{1},{2}) = {3}")
+    @CsvSource({
+        "30, false, 1, 10000",
+        "30, true, 1, 12000",
+        "12, true, 1, 6000",
+        "65, true, 1, 4800",
+        "3, true, 1, 0"
+    })
+    @DisplayName("F1: weekend үнэн бол суурь үнэ дээр ЯГ 20% нэмэгдэл")
+    void finalPriceWeekendSurcharge(int age, boolean weekend, int groupSize, int expected) {
+        assertEquals(expected, tp.finalPrice(age, weekend, groupSize), "нас=" + age);
+    }
+
+    @ParameterizedTest(name = "finalPrice({0},{1},{2}) = {3}")
+    @CsvSource({
+        "30, false, 10, 8500",
+        "12, false, 10, 4250",
+        "70, false, 10, 3400",
+        "3, false, 10, 0"
+    })
+    @DisplayName("F5: бүлэг >= 10 бол суурь үнээс ЯГ 15% хөнгөлөлт")
+    void finalPriceGroupDiscount(int age, boolean weekend, int groupSize, int expected) {
+        assertEquals(expected, tp.finalPrice(age, weekend, groupSize), "нас=" + age);
+    }
+
+    @ParameterizedTest(name = "finalPrice({0},{1},{2}) = {3}")
+    @CsvSource({
+        "30, false, 9, 10000",
+        "30, false, 10, 8500",
+        "30, true, 9, 12000",
+        "30, true, 10, 10200"
+    })
+    @DisplayName("BVA: бүлгийн зааг 9/10 + нэмэгдэлтэй/нэмэгдэлгүй хоёр тал")
+    void finalPriceAtGroupBoundaries(int age, boolean weekend, int groupSize, int expected) {
+        assertEquals(expected, tp.finalPrice(age, weekend, groupSize), "groupSize=" + groupSize);
+    }
+
+    @ParameterizedTest(name = "finalPrice: нас {0} -> IAE")
+    @ValueSource(ints = {-1, 121})
+    @DisplayName("E1/E6: хүчингүй нас finalPrice-д дамжин exception")
+    void finalPriceInvalidAgeThrows(int age) {
+        assertThrows(IllegalArgumentException.class, () -> tp.finalPrice(age, true, 1));
+    }
+
+    @ParameterizedTest(name = "finalPrice: groupSize {0} -> IAE")
+    @ValueSource(ints = {-5, 0})
+    @DisplayName("F3: бүлгийн хэмжээ < 1 exception")
+    void finalPriceInvalidGroupSizeThrows(int groupSize) {
+        assertThrows(IllegalArgumentException.class, () -> tp.finalPrice(30, false, groupSize));
+    }
+
+    @Test
+    @DisplayName("E2+F1+F5: багачууд үнэгүй — бүлэг/амралтын өдөр ч 0 хэвээр")
+    void finalPriceToddlerAlwaysFree() {
+        assertEquals(0, tp.finalPrice(3, true, 10));
     }
 }
