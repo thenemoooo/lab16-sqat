@@ -168,4 +168,75 @@ class TicketPricingTest {
     void finalPriceToddlerAlwaysFree() {
         assertEquals(0, tp.finalPrice(3, true, 10));
     }
+
+    /* ------------------------------------------------------------------
+     * Хэсэг 4 (PIT): амьд мутант байхгүй (32/32 = 100%) тул тестийн хүчийг
+     * ЦЭВЭРХЭН нэмэгдүүлэв: бүх ангийн × weekend × бүлгийн МАТРИЦ.
+     * Хүлээгдэх утгуудыг спецификацийн томьёогоор (суурь -> +20% -> -15%)
+     * гараар бодож CsvSource-д бичсэн: Java-кодыг "үнэн" аваагүй.
+     * ------------------------------------------------------------------ */
+
+    @ParameterizedTest(name = "finalPrice({0},{1},{2}) = {3} [матриц]")
+    @CsvSource({
+        "3, false, 1, 0",
+        "3, false, 9, 0",
+        "3, false, 10, 0",
+        "3, false, 50, 0",
+        "3, true, 1, 0",
+        "3, true, 9, 0",
+        "3, true, 10, 0",
+        "3, true, 50, 0",
+        "12, false, 1, 5000",
+        "12, false, 9, 5000",
+        "12, false, 10, 4250",
+        "12, false, 50, 4250",
+        "12, true, 1, 6000",
+        "12, true, 9, 6000",
+        "12, true, 10, 5100",
+        "12, true, 50, 5100",
+        "30, false, 1, 10000",
+        "30, false, 9, 10000",
+        "30, false, 10, 8500",
+        "30, false, 50, 8500",
+        "30, true, 1, 12000",
+        "30, true, 9, 12000",
+        "30, true, 10, 10200",
+        "30, true, 50, 10200",
+        "70, false, 1, 4000",
+        "70, false, 9, 4000",
+        "70, false, 10, 3400",
+        "70, false, 50, 3400",
+        "70, true, 1, 4800",
+        "70, true, 9, 4800",
+        "70, true, 10, 4080",
+        "70, true, 50, 4080"
+    })
+    void finalPriceFullSpecMatrix(int age, boolean weekend, int groupSize, int expected) {
+        assertEquals(expected, tp.finalPrice(age, weekend, groupSize), "нас=" + age);
+    }
+
+    @Test
+    @DisplayName("E1+E6: хүчингүй нас БҮРТ (-50..-1, 121..150) exception")
+    void basePriceRejectsEveryAgeOutOfRange() {
+        for (int age = -50; age < 0; age++) {
+            final int currentAge = age;
+            assertThrows(IllegalArgumentException.class, () -> tp.basePrice(currentAge),
+                    "нас=" + currentAge);
+        }
+        for (int age = 121; age <= 150; age++) {
+            final int currentAge = age;
+            assertThrows(IllegalArgumentException.class, () -> tp.basePrice(currentAge),
+                    "нас=" + currentAge);
+        }
+    }
+
+    @Test
+    @DisplayName("F3: бүлгийн хэмжээ 1-ээс БҮР бага байвал exception")
+    void finalPriceRejectsEveryGroupSizeBelowOne() {
+        for (int groupSize = -100; groupSize < 1; groupSize++) {
+            final int currentSize = groupSize;
+            assertThrows(IllegalArgumentException.class,
+                    () -> tp.finalPrice(30, true, currentSize), "groupSize=" + currentSize);
+        }
+    }
 }
