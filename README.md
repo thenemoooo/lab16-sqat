@@ -24,7 +24,8 @@ OS name: "mac os x", version: "26.5", arch: "aarch64", family: "mac"
 
 Ажиллалтууд `results/` хавтсад текстээр баримтжсан (зургийн оронд): `mvn-verify-start.txt`, `jacoco-start.csv`,
 `pit-start.txt`, `direct-push-rejected.txt`, `mvn-test-red.txt`, `mvn-verify-fixed.txt`, `pit-before.txt`,
-`pit-after.txt`, `versions.txt` + нэмэлт `ruleset.txt`, `mvn-verify-final.txt`, `jacoco-final.csv`.
+`pit-after.txt`, `versions.txt` + нэмэлт `ruleset.txt`, `mvn-verify-final.txt`, `jacoco-final.csv`,
+`ai-comparison.txt`.
 
 ---
 
@@ -214,7 +215,8 @@ AI туслахад **зөвхөн Javadoc спецификаци** өгсөн (
 AI эхний 8 гол заагаас **алдаагүй**, харин **finalPrice-г нас зааг (65, 120) дээр туршаагүй**, сөрөг
 groupSize (−5) туршаагүй, харин 119/120 болон 10/11 гэсэн давхардсан утгатай нэмэлт хослол авсан —
 миний хувьд уг заагууд үнэ цэнээ (бүх утга ижил 4000/8500) гаргаж өгөхгүй тул оруулаагүй юм.
-Түүний тестүүдийг **буруу код дээр (commit `721b6b0`) тусгайлан ажиллуулсан** (`mvn test`): 43 кейсээс
+Түүний тестүүдийг **буруу код дээр (commit `721b6b0`) тусгайлан ажиллуулсан** (`mvn test`, бүтэн гаралт:
+[`results/ai-comparison.txt`](results/ai-comparison.txt)): 43 кейсээс
 **9 мөр унаж, бүх 3 алдааг барьсан** — `expected: <5000> but was: <0>` (B1), `expected: <4000> but was:
 <10000>` (B2), мөн weekend-ийн 7 мөр (`<6000>/<5250>`, `<12000>/<10500>`, `<4800>/<4200>`, `<10200>/<8925>`,
 `<5100>/<4462>`, `<4080>/<3570>`) бүгд B3-ын үр дагавар; өөрөөр хэлбэл AI-ийн дизайн ч манай 3 алдааг олж
@@ -245,6 +247,7 @@ AI өөртөө илэрхийлэгдээгүй зүйлсийг (finalPrice-э
 | `pit-after.txt` | PR #2 дараа: `Generated 32 mutations Killed 32 (100%)` |
 | `mvn-verify-final.txt` | Эцсийн байдал (нэмэлт): `Tests run: 74, Failures: 0`, BUILD SUCCESS |
 | `jacoco-final.csv` | Эцсийн байдал (нэмэлт): `LINE_MISSED=0`, `BRANCH_MISSED=0` |
+| `ai-comparison.txt` | Нэмэлт даалгавар (а): AI-ийн тестүүд буруу код дээр (43/9), унасан мөрүүд, Checkstyle зөрчил |
 
 ## 10. Цэвэр дээр шалгах
 

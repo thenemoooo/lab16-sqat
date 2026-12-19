@@ -1,0 +1,42 @@
+Лаб 16 — Нэмэлт даалгавар (а): AI-аар спецификациас тест бичүүлж харьцуулсан нотолгоо
+Оюутан: Н.Ням-Од (B222270805)
+
+А. Туршилтын нөхцөл
+ - AI-д ЗӨВХӨН TicketPricing.java-гийн Javadoc (спецификаци) өгсөн, хэрэгжүүлэлт үзүүлээгүй.
+ - AI-ийн бичсэн @CsvSource/@ValueSource мөрүүдийг тэрбээр хэвээр нь авч AiGeneratedTest class болгосон.
+ - Эхний буруу код (starter) руу: git checkout 721b6b0 (нуугдсан 3 алдаатай хувилбар).
+ - Ажиллуулсан команд: mvn -B test -Dcheckstyle.skip=true (Checkstyle-г тусад нь доор шалгасан)
+
+Б. Үр дүн (mvn-ийн шууд гаралт)
+[ERROR] Tests run: 43, Failures: 9, Errors: 0, Skipped: 0, Time elapsed: 0.086 s <<< FAILURE! -- in mn.edu.must.sqat.AiGeneratedTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in mn.edu.must.sqat.TicketPricingTest
+[ERROR] Tests run: 51, Failures: 9, Errors: 0, Skipped: 0
+
+В. Унасан мөрүүд (expected / but was) — бүгдээрээ аль алдааг барьсан бэ
+org.opentest4j.AssertionFailedError: expected: <10200> but was: <8925>
+org.opentest4j.AssertionFailedError: expected: <12000> but was: <10500>
+org.opentest4j.AssertionFailedError: expected: <4000> but was: <10000>
+org.opentest4j.AssertionFailedError: expected: <4080> but was: <3570>
+org.opentest4j.AssertionFailedError: expected: <4800> but was: <4200>
+org.opentest4j.AssertionFailedError: expected: <5000> but was: <0>
+org.opentest4j.AssertionFailedError: expected: <5100> but was: <4462>
+org.opentest4j.AssertionFailedError: expected: <6000> but was: <5250>
+Унасан мөрүүдийн тоо: 9
+
+  Дүгнэлт: basePrice(6) -> B1, basePrice(65) -> B2, weekend-ийн 7 мөр -> B3.
+  Өөрөөр хэлбэл AI-ийн дизайн манай 3 БҮХ алдааг барьсан (нийт 9 мөр унажээ).
+
+Г. AI-ийн кодын асуудал: методын нэр underscore (Checkstyle-ийн MethodName зөрчил)
+[ERROR] /private/var/folders/bz/yt5ph9ds54g0sb8cttvmr29m0000gn/T/opencode/ai-exp/src/test/java/mn/edu/must/sqat/AiGeneratedTest.java:31:10: Name 'basePrice_bandsAndBoundaries' must match pattern '^[a-z][a-zA-Z0-9]*$'. [MethodName]
+[ERROR] /private/var/folders/bz/yt5ph9ds54g0sb8cttvmr29m0000gn/T/opencode/ai-exp/src/test/java/mn/edu/must/sqat/AiGeneratedTest.java:41:10: Name 'basePrice_invalidAge_throws' must match pattern '^[a-z][a-zA-Z0-9]*$'. [MethodName]
+[ERROR] /private/var/folders/bz/yt5ph9ds54g0sb8cttvmr29m0000gn/T/opencode/ai-exp/src/test/java/mn/edu/must/sqat/AiGeneratedTest.java:59:10: Name 'finalPrice_weekday_groupThreshold' must match pattern '^[a-z][a-zA-Z0-9]*$'. [MethodName]
+[ERROR] /private/var/folders/bz/yt5ph9ds54g0sb8cttvmr29m0000gn/T/opencode/ai-exp/src/test/java/mn/edu/must/sqat/AiGeneratedTest.java:82:10: Name 'finalPrice_weekend_surchargeThenDiscount' must match pattern '^[a-z][a-zA-Z0-9]*$'. [MethodName]
+[ERROR] /private/var/folders/bz/yt5ph9ds54g0sb8cttvmr29m0000gn/T/opencode/ai-exp/src/test/java/mn/edu/must/sqat/AiGeneratedTest.java:94:10: Name 'finalPrice_invalidAge_throws' must match pattern '^[a-z][a-zA-Z0-9]*$'. [MethodName]
+[ERROR] /private/var/folders/bz/yt5ph9ds54g0sb8cttvmr29m0000gn/T/opencode/ai-exp/src/test/java/mn/edu/must/sqat/AiGeneratedTest.java:100:10: Name 'finalPrice_discountIsStepAtTen' must match pattern '^[a-z][a-zA-Z0-9]*$'. [MethodName]
+
+Д. Харьцуулалтын хураангуй
+ - AI сонгосон зааг: 10 хослол, түүнээс 8 нь миний BVA-гийн гол зааг (−1/0, 5/6, 17/18, 64/65, 120/121, 0/1, 9/10, weekend)
+ - AI нэмсэн: 119/120, 10/11 (давхардсан утга); AI алдсан: finalPrice-г нас зааг (65, 120) дээр, сөрөг groupSize
+ - AI-ийн хүлээгдэх утгууд миний гар тооцоотой ЯГ таарсан (12000, 10200, 8500, 5100, 4080, 4250, 3400, 4800, 6000)
+ - AI-ийн тестүүд буруу код дээр: 43 кейс, 9 уналт, 3 алдаа бүгд баригдсан
+ - Миний улаан үе (results/mvn-test-red.txt): 40 кейс, 7 уналт, 3 алдаа бүгд баригдсан
